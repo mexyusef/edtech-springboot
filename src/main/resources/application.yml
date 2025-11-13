@@ -1,0 +1,159 @@
+# EdTech Platform Configuration
+# Spring Boot 3.2
+
+server:
+  port: 8003
+  servlet:
+    context-path: /
+  compression:
+    enabled: true
+  http2:
+    enabled: true
+
+spring:
+  application:
+    name: edtech-platform
+  
+  # Database Configuration - H2 for now (Supabase configured but needs auth debugging)
+  datasource:
+    url: jdbc:h2:mem:edtech_db;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: password
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  # JPA Configuration
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+        format_sql: true
+        jdbc:
+          batch_size: 20
+          order_inserts: true
+          order_updates: true
+
+  # H2 Console (for development)
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  
+  # File Upload Configuration
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+      enabled: true
+  
+  # Cache Configuration
+  cache:
+    type: simple
+  
+  # Mail Configuration
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+  
+  # Security Configuration
+  security:
+    user:
+      name: admin
+      password: admin123
+      roles: ADMIN
+
+# JWT Configuration
+jwt:
+  secret: ${JWT_SECRET:edtech-platform-super-secret-key-change-in-production}
+  expiration: 86400000 # 24 hours
+  refresh-expiration: 604800000 # 7 days
+
+# File Storage Configuration
+file:
+  upload-dir: uploads
+  max-size: 104857600 # 100MB
+  allowed-types: jpg,jpeg,png,gif,pdf,mp4,mov,avi,wmv,mp3,wav
+
+# API Documentation
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+    tagsSorter: alpha
+  info:
+    title: EdTech Platform API
+    description: Complete Learning Management System API
+    version: 1.0.0
+    contact:
+      name: EdTech Platform
+      email: support@edtech-platform.com
+
+# Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+  info:
+    env:
+      enabled: true
+
+# Logging Configuration
+logging:
+  level:
+    com.edtech.platform: DEBUG
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/edtech-platform.log
+
+# Custom Application Properties
+app:
+  name: EdTech Platform
+  version: 1.0.0
+  description: Complete Learning Management System
+  cors:
+    allowed-origins: http://localhost:3000,http://localhost:8080
+    allowed-methods: GET,POST,PUT,DELETE,OPTIONS
+    allowed-headers: "*"
+    allow-credentials: true
+  
+  # Feature Flags
+  features:
+    video-streaming: true
+    live-streaming: true
+    assignments: true
+    analytics: true
+    community: true
+    organizations: true
+  
+  # Default Settings
+  defaults:
+    page-size: 20
+    max-page-size: 100
+    timezone: UTC
+    language: en
